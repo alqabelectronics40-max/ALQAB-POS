@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ALQAB Admin</title>
+<style>body{font:15px sans-serif;background:#111019;color:#f4eee2;max-width:640px;margin:auto;padding:14px}input,button,a{font:inherit;padding:10px;border-radius:12px;border:0;margin:3px}button{background:#e9c46a;color:#2b1d05}a{color:#e9c46a}.c{background:#1a1825;padding:12px;border-radius:18px;margin:10px 0}</style>
+<h2>ALQAB Admin</h2><div id="login"><input id="e" type="email" value="alqabelectronics40@gmail.com"><input id="p" type="password" placeholder="Password"><button id="go">Login</button></div><p id="m"></p><div id="list"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({"apiKey": "AIzaSyCg3I07iB0-slapwnkI4tMrfxh436h8dLA", "authDomain": "alqab-mobile.firebaseapp.com", "projectId": "alqab-mobile", "storageBucket": "alqab-mobile.firebasestorage.app", "messagingSenderId": "441016301504", "appId": "1:441016301504:web:b7de365c9a15891cbefa25"});const au=firebase.auth(),db=firebase.firestore(),$=i=>document.getElementById(i),say=t=>$('m').textContent=t;
+const PL=[[1,'1 mah 300'],[2,'2 mah 400'],[3,'3 mah 500'],[4,'4 mah 600'],[5,'5 mah 700'],[0,'Permanent 800'],[-1,'Lock']];
+$('go').onclick=()=>au.signInWithEmailAndPassword($('e').value.trim(),$('p').value).catch(x=>say('Login nahi hua: '+x.code));
+let U=[],L={},first=1;
+function draw(){$('list').textContent='';U.sort((a,b)=>b.created-a.created).forEach(u=>{const c=document.createElement('div');c.className='c';const l=L[u.id];
+ const t=document.createElement('div');t.style.whiteSpace='pre-line';
+ t.textContent=(Date.now()-u.created<2*864e5?'🆕 ':'')+(u.shop||'(setup baqi)')+'\n'+u.email+'\n'+(u.phone||'')+'\nPlan: '+(!l?'Trial, khatam '+new Date(u.created+15*864e5).toLocaleDateString():l.m===0?'Permanent':l.exp>Date.now()?l.m+' mah, '+new Date(l.exp).toLocaleDateString()+' tak':'Band / khatam');c.appendChild(t);
+ PL.forEach(([m,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(confirm(u.email+' par "'+n+'" lagayen?'))db.collection('licences').doc(u.id).set({m,exp:m<0?0:Date.now()+m*30*864e5}).then(()=>say('Ho gaya ✔')).catch(x=>say(x.code))};c.appendChild(b)});$('list').appendChild(c)})}
+au.onAuthStateChanged(async u=>{if(!u)return;await u.reload();if(!au.currentUser.emailVerified){await u.sendEmailVerification().catch(()=>{});say('Verification email bheji hai. Gmail (ya Spam) mein link dabayen, phir yeh page reload karen.');return}
+ await au.currentUser.getIdToken(true);$('login').remove();if(window.Notification)Notification.requestPermission().catch(()=>{});
+ db.collection('users').onSnapshot(q=>{if(!first)q.docChanges().forEach(d=>{if(d.type==='added'){say('🔔 Naya user: '+d.doc.data().email);try{new Notification('Naya user: '+d.doc.data().email)}catch(e){}}});first=0;U=q.docs.map(d=>({id:d.id,...d.data()}));draw()},x=>say('Rules check karen: '+x.code));
+ db.collection('licences').onSnapshot(q=>{L={};q.forEach(d=>L[d.id]=d.data());draw()})});
+</script>
