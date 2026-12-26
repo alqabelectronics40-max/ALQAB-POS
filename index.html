@@ -1385,5 +1385,58 @@ b.onclick=()=>{if(p){p.prompt();p=null}else alert('Yeh link Google Chrome mein k
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')})();
 </script>
 <style>@media print{#inst{display:none}}</style>
+<style>
+.bn{display:none}.st-w{background:#fde68a!important;color:#713f12}.st-g{background:#bbf7d0!important;color:#14532d}.st-x{background:#fecaca!important;color:#7f1d1d}
+#inst{padding:7px 11px!important;font-size:12px}
+@media(max-width:700px){
+body{padding-bottom:70px}#sb:not(.open) .nv{display:none}#inst{bottom:74px!important}
+.bn{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;background:var(--cd);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:4px}.bn button{flex:1;padding:12px 2px;font-weight:600}
+#v table,#v tbody,#v tr,#v td{display:block;width:100%}#v tr:has(th){display:none}#v tr{border-bottom:2px solid var(--bd);padding:8px 0}#v td{border:0;padding:3px 0;overflow-wrap:anywhere}#v td[data-l]:before{content:attr(data-l)": ";color:var(--mu);font-size:12px}
+#v .tbar,#v .tbar .rw{flex-wrap:wrap}#v input,#v select{max-width:100%}#v .rw{flex-wrap:wrap}#v .tbar>.rw{flex:1 1 100%!important;min-width:0}#v #rq{width:100%!important}}
+</style>
+<script>
+(()=>{
+const day=t=>dk(t)===dk(Date.now()),mine=x=>(x.branch||D.activeBranch)===D.activeBranch,sum=(a,f)=>a.reduce((n,x)=>n+(+f(x)||0),0),money=n=>cur()+' '+fm(n);
+const intl=p=>{p=String(p||'').replace(/\D/g,'');return p.length===11&&p[0]==='0'?'92'+p.slice(1):p};
+const overlay=h=>{const o=document.createElement('div');o.className='ov';o.style.zIndex=10002;o.innerHTML=`<div class="md" style="max-height:85vh;overflow:auto">${h}<button class="b1" data-close>Band karein</button></div>`;document.body.appendChild(o);o.querySelector('[data-close]').onclick=()=>o.remove();return o};
+/* Repair form: promised date and warranty days */
+const _form=form;form=function(title,fs,ok){if(title!=='New job'&&title!=='Edit job')return _form(title,fs,ok);const n=fs.find(f=>f.k==='n').v,ph=fs.find(f=>f.k==='ph').v,x=D.rep.find(r=>r.n===n&&r.ph===ph&&r.dv===fs.find(f=>f.k==='dv').v)||{};
+_form(title,[...fs,{k:'due',l:'Wapsi ki tareekh (wada)',t:'date',v:x.due},{k:'wd',l:'Warranty kitne din',t:'number',v:x.wd}],v=>{const before=new Set(D.rep.map(r=>r.id)),err=ok(v);if(err)return err;const r=title==='New job'?D.rep.find(r=>!before.has(r.id)):D.rep.find(r=>r.id===x.id);if(r){r.due=v.due;r.wd=+v.wd||0;save();render()}})};
+/* Customer live status link */
+let sent={};
+function publish(r){const u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser;if(!u||!r.tk)return Promise.reject();const d={uid:u.uid,shop:D.cfg.name||'',job:r.id,dv:r.dv||'',st:r.st,due:r.due||''},j=JSON.stringify(d);if(sent[r.tk]===j)return Promise.resolve();return firebase.firestore().collection('track').doc(r.tk).set(d).then(()=>{sent[r.tk]=j})}
+function share(r){if(!r.tk){r.tk=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');save()}
+publish(r).then(()=>{const link=new URL('track.html#'+r.tk,location.href).href;overlay(`<h3>Customer link</h3><p style="overflow-wrap:anywhere">${esc(link)}</p><button class="bwa" id="tkw">WhatsApp par bhejein</button>`).querySelector('#tkw').onclick=()=>openWA(intl(r.ph),`${D.cfg.name}: apne ${r.dv} ka status yahan dekhein\n${link}`)}).catch(()=>alert('Link nahi bana. Internet, login aur Firebase rules check karein.'))}
+function history(name){const k=String(name).toLowerCase(),b=D.bills.filter(x=>(x.cust||'').toLowerCase()===k),r=D.rep.filter(x=>x.n.toLowerCase()===k),u=D.ud.find(x=>x.n.toLowerCase()===k);overlay(`<h3>${esc(name)}</h3><p>Udhaar: <b>${money(u?u.bal:0)}</b></p>${b.map(x=>`<p>Bill #${x.no} · ${dstr(x.t)} · ${money(x.tot)}</p>`).join('')}${r.map(x=>`<p>Repair #${x.id} · ${esc(x.dv)} · ${esc(x.st)} · ${money(x.ch)}</p>`).join('')}`)}
+function month(){const m=dk(Date.now()).slice(0,7),l=allSales().filter(b=>mine(b)&&dk(b.t).startsWith(m)),ex=sum(D.expenses.filter(x=>mine(x)&&dk(x.t).startsWith(m)),x=>x.amount),pf=sum(l,b=>b.rep?b.pf:bpf(b)),q={};l.forEach(b=>b.rep||b.lines.forEach(i=>q[i.n]=(q[i.n]||0)+i.q));overlay(`<h3>Is mahine ki report</h3><p>Sales: <b>${money(sum(l,b=>b.tot))}</b></p><p>Kharche: ${money(ex)}</p><p>Net profit: <b>${money(pf-ex)}</b></p><h4>Zyada bikne wali cheezein</h4>${Object.entries(q).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,c])=>`<p>${esc(n)} × ${c}</p>`).join('')||'<p>Abhi koi sale nahi</p>'}`)}
+const G=[['New bill','Billing kholein, item dabayein, Cash/Card/Udhaar chunein, Save karein.'],['Repair job','Repairs > + New job. Wapsi ki tareekh aur warranty din bhi likhein. Der wala job laal dikhta hai.'],['Delivered','Status Delivered karein aur payment chunein. Raqam us din ki sale mein judti hai.'],['Customer link','Job par Link dabayein aur WhatsApp par bhejein. Customer apne phone par status dekhta hai. Login aur internet zaroori hai.'],['Status rang','Peela: kaam baqi. Hara: tayyar ya deliver. Laal: cancel.'],['Udhaar','Raqam likh kar Receive dabayein. Yaad dilayein button WhatsApp reminder bhejta hai.'],['Udhaar wasooli / Net profit','Dashboard par aaj ki wasooli aur kharche nikal kar munafa dikhta hai.'],['Supplier payment','Suppliers mein Pay dabayein, baqi raqam kam ho jati hai.'],['Customer history','Customers mein History dabayein.'],['Mahine ki report','Reports mein Month report dabayein.'],['Backup','Settings > Export / Save backup. 7 din backup na ho to dashboard yaad dilata hai.'],['Neeche wale button','Phone par Home, Bill, Repair, Stock. Baqi sab More mein.']];
+function help(){const o=overlay(`<h3>Madad / User Guide</h3><input id="hq" placeholder="Poochein: udhaar, repair, backup..."><div id="hl"></div><button class="b2" id="old">Purani poori guide</button>`),list=q=>{o.querySelector('#hl').innerHTML=G.filter(g=>g.join(' ').toLowerCase().includes(q.toLowerCase().trim())).map(([a,b])=>`<p><b>${a}</b><br>${b}</p>`).join('')||'<p>Kuch nahi mila, ek lafz likhein.</p>'};list('');o.querySelector('#hq').oninput=e=>list(e.target.value);o.querySelector('#old').onclick=()=>{o.remove();openGuide(0)}}
+const card=(l,v)=>`<div class="k"><small>${l}</small><b>${v}</b></div>`,btn=(a,l,c='b2')=>`<button class="${c} sm" ${a}>${l}</button>`;
+function deco(){const v=$('#v');if(!v)return;
+v.querySelectorAll('table').forEach(t=>{const h=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tr').forEach(r=>[...r.querySelectorAll('td')].forEach((c,i)=>h[i]&&c.setAttribute('data-l',h[i])))});
+if(S.v==='dash'){const rec=-sum(D.ud.flatMap(c=>c.hist||[]).filter(h=>h.type==='Payment received'&&day(h.t)),h=>h.amt),pf=sum(allSales().filter(b=>mine(b)&&day(b.t)),b=>b.rep?b.pf:bpf(b)),ex=sum(D.expenses.filter(x=>mine(x)&&day(x.t)),x=>x.amount),last=+localStorage.getItem('am_lastbk')||0;
+v.insertAdjacentHTML('afterbegin',`<div class="rw" style="margin-bottom:10px"><button class="b1" data-v="bill">+ New bill</button><button class="b1" data-new="rep">+ New repair</button></div>${Date.now()-last>7*864e5?'<div class="cd"><b>Backup le lein.</b> <button class="b2 sm" data-v="set">Settings kholein</button></div>':''}<div class="kp kp3">${card('Aaj sales',money(sum(allSales().filter(b=>mine(b)&&day(b.t)),b=>b.tot)))}${card('Net profit',money(pf-ex))}${card('Udhaar wasooli',money(rec))}</div>`)}
+v.querySelectorAll('select[data-st]').forEach(s=>{const r=D.rep.find(x=>x.id===+s.dataset.st);s.className=r.st==='Cancelled'?'st-x':['Ready','Delivered'].includes(r.st)?'st-g':'st-w';
+const late=r.due&&r.due<dk(Date.now())&&!['Ready','Delivered','Cancelled'].includes(r.st);let w='';if(r.wd&&r.dt)w='Warranty: '+dstr(r.dt+r.wd*864e5)+' tak';
+s.insertAdjacentHTML('afterend',`${r.due?`<br><small ${late?'style="color:var(--lo);font-weight:700"':''}>Wada: ${esc(r.due)}${late?' (der)':''}</small>`:''}${w?`<br><small>${w}</small>`:''}<br>${btn(`data-tk="${r.id}"`,'Customer link','b1')}`)});
+v.querySelectorAll('[data-rc]').forEach(b=>b.insertAdjacentHTML('afterend',' '+btn(`data-urem="${b.dataset.rc}"`,'Yaad dilayein','bwa')));
+if(S.v==='sup')v.querySelectorAll('[data-ed^="sup:"]').forEach(b=>b.insertAdjacentHTML('beforebegin',btn(`data-spay="${b.dataset.ed.slice(4)}"`,'Pay','b1')+' '));
+if(S.v==='customers')v.querySelectorAll('tr').forEach(r=>{const c=r.cells[0];if(c&&c.tagName==='TD'&&r.cells.length>3)c.insertAdjacentHTML('beforeend',' <button class="b2 sm" data-hist>History</button>')});
+if(S.v==='rpt')v.insertAdjacentHTML('afterbegin',btn('data-month','Month report','b1'));
+D.rep.filter(r=>r.tk).forEach(r=>publish(r).catch(()=>{}))}
+const _render=render;render=function(){_render();deco()};
+document.body.insertAdjacentHTML('beforeend','<nav class="bn"><button class="b2" data-v="dash">Home</button><button class="b2" data-v="bill">Bill</button><button class="b2" data-v="rep">Repair</button><button class="b2" data-v="stock">Stock</button><button class="b2" data-more>More</button></nav><button class="b2 sm" data-help style="position:fixed;right:10px;bottom:74px;z-index:9001">? Madad</button>');
+if(!getNAV().some(x=>x[0]==='rep'))$('.bn [data-v="rep"]').remove();
+document.addEventListener('click',e=>{const g=a=>e.target.closest('['+a+']');let t;
+if(g('data-more')){$('#sb').classList.toggle('open');scrollTo(0,0)}else if(g('data-v'))$('#sb').classList.remove('open');
+if(g('data-help'))help();else if(g('data-month'))month();else if(g('data-bk'))localStorage.setItem('am_lastbk',Date.now());
+else if(t=g('data-tk'))share(D.rep.find(r=>r.id===+t.dataset.tk));
+else if(t=g('data-urem')){const c=D.ud[t.dataset.urem];openWA(intl(c.ph),`Assalam o Alaikum ${c.n}, aap ka baqi udhaar ${D.cfg.currency||'Rs'} ${fm(c.bal)} hai. ${D.cfg.name}`)}
+else if(t=g('data-spay')){const id=+t.dataset.spay;_form('Supplier payment',[{k:'a',l:'Raqam',t:'number'}],o=>{const s=D.sup.find(x=>x.id===id),a=+o.a;if(!(a>0))return 'Raqam likhein';s.due=Math.max(0,(+s.due||0)-a);(s.pays=s.pays||[]).push({t:Date.now(),a});save();render()})}
+else if(g('data-hist'))history(g('data-hist').closest('td').firstChild.textContent.trim())});
+render();
+if(!localStorage.getItem('am_new1')){localStorage.setItem('am_new1','1');overlay('<h3>Naye features</h3><p>Customer ko repair status link, neeche wale button, udhaar reminder, supplier payment, mahine ki report aur search wali guide. Poori tafseel <b>? Madad</b> mein hai.</p>')}
+})();
+</script>
 </body>
 </html>

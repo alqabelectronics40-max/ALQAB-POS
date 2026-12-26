@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Repair status</title>
+<style>body{font:18px sans-serif;text-align:center;padding:24px;background:#f7efe0;color:#2b1d05}#s{font-size:32px;font-weight:700}</style>
+<h2 id="h">Repair status</h2><p id="d"></p><p id="s">Load ho raha hai...</p><p id="w"></p>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({"apiKey": "AIzaSyCg3I07iB0-slapwnkI4tMrfxh436h8dLA", "authDomain": "alqab-mobile.firebaseapp.com", "projectId": "alqab-mobile", "storageBucket": "alqab-mobile.firebasestorage.app", "messagingSenderId": "441016301504", "appId": "1:441016301504:web:b7de365c9a15891cbefa25"});
+const $=i=>document.getElementById(i),id=location.hash.slice(1);
+if(!id)$('s').textContent='Link ghalat hai';else firebase.firestore().collection('track').doc(id).onSnapshot(x=>{const d=x.data();if(!d){$('s').textContent='Job nahi mila';return}$('h').textContent=d.shop;$('d').textContent='Job #'+d.job+' · '+d.dv;$('s').textContent={Ready:'Tayyar hai',Delivered:'Deliver ho gaya',Cancelled:'Cancel'}[d.st]||'Kaam baqi hai ('+d.st+')';$('w').textContent=d.due?'Wapsi ki tareekh: '+d.due:''},()=>{$('s').textContent='Status abhi nahi khul saka'});
+</script>
