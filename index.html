@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ALQAB Mobile POS — Free Trial App Download</title>
-<meta name="description" content="ALQAB Mobile POS: dukaan ke liye billing, stock, udhaar aur repair app. Chrome se install karen, 15 din free trial.">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#b8862b">
+<title>A M POS — Free Trial App Download</title>
+<meta name="description" content="A M POS: dukaan ke liye billing, stock, udhaar aur repair app. Chrome se install karen, 15 din free trial.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#060c1c">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -427,7 +427,7 @@ D.activeBranch=D.activeBranch||D.branches[0].id;
 D.expenses=D.expenses||[];D.customers=D.customers||[];D.quotes=D.quotes||[];D.rep=D.rep||[];D.pur=D.pur||[];
 
 const B=()=>BIZ[D.cfg.bizType]||BIZ.mobile;
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+let save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fm=n=>Math.round(n||0).toLocaleString('en-IN');
 const cur=()=>esc(D.cfg.currency||'Rs');
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -538,28 +538,15 @@ const panel=()=>{
   </div></div>`;
 };
 
-/* Delivered repairs count as sales on the delivery date */
-const repBal=r=>Math.max(0,(+r.ch||0)-(+r.adv||0));
-function repSplit(r){const ch=+r.ch||0,pm=r.pm||'Cash';if(pm==='Cash')return{Cash:ch};return{Cash:ch-repBal(r),[pm]:repBal(r)}}
-function repSales(){return D.rep.filter(r=>r.st==='Delivered'&&r.dt).map(r=>({rep:1,no:'R'+r.id,t:r.dt,branch:r.branch,cust:r.n,ph:r.ph,pm:r.pm||'Cash',split:repSplit(r),pf:(+r.ch||0)-(+r.pc||0),tot:+r.ch||0,lines:[{n:'Repair: '+r.dv,q:1}]}))}
-const paid=(b,m)=>b.split?(b.split[m]||0):(b.pm===m?b.tot:0);
-/* Keeps the udhaar khata in step with a delivered repair */
-function repUd(r){const want=r.st==='Delivered'&&r.pm==='Udhaar'?repBal(r):0,had=r.udAmt||0;if(want===had&&(!want||r.udName===r.n))return;const find=n=>D.ud.find(x=>x.n.toLowerCase()===String(n).toLowerCase()),log=(c,type,amt)=>{c.hist=c.hist||[];c.hist.push({t:Date.now(),type,amt})};if(had){const c=find(r.udName);if(c){c.bal=Math.max(0,c.bal-had);log(c,'Repair #'+r.id+' wapas',-had)}}if(want){let c=find(r.n);if(!c)D.ud.push(c={n:r.n,ph:r.ph,bal:0,hist:[]});c.bal+=want;log(c,'Repair #'+r.id,want)}r.udAmt=want;r.udName=want?r.n:''}
-function changeSt(r,st){if(st==='Delivered'&&r.st!=='Delivered')return askPay(r.id);setRepSt(r,st);repUd(r);save();render()}
-function askPay(id){const r=D.rep.find(x=>x.id===id);form('Delivery payment — baqi '+cur()+' '+fm(repBal(r)),[{k:'pm',l:'Payment kaise mili?',o:['Cash','Card','Udhaar'],v:'Cash'}],v=>{const j=D.rep.find(x=>x.id===id);if(!j)return;j.pm=v.pm;setRepSt(j,'Delivered');repUd(j);save();render()})}
-function waRep(r){let p=String(r.ph||'').replace(/\D/g,'');if(p.length===11&&p[0]==='0')p='92'+p.slice(1);const st={Ready:'tayyar hai, aa kar le jayein',Delivered:'deliver ho chuka hai, shukriya'}[r.st]||'ka status: '+r.st;openWA(p,`Assalam o Alaikum ${r.n},\nAap ka ${r.dv} (Job #${r.id}) ${st}.\n${r.st==='Delivered'?'':'Baqi raqam: '+(D.cfg.currency||'Rs')+' '+fm(repBal(r))+'\n'}${D.cfg.name}`)}
-function allSales(){return D.bills.concat(repSales())}
-function setRepSt(r,st){if(st!=='Delivered')r.dt=0;else if(r.st!=='Delivered')r.dt=Date.now();r.st=st}
 function salesChartSVG(){
-  const days=[];for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const key=dk(dt.getTime());days.push({lbl:dt.toLocaleDateString('en-GB',{weekday:'short'}),tot:allSales().filter(b=>dk(b.t)===key).reduce((a,b)=>a+b.tot,0)})}
+  const days=[];for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const key=dk(dt.getTime());days.push({lbl:dt.toLocaleDateString('en-GB',{weekday:'short'}),tot:D.bills.filter(b=>dk(b.t)===key).reduce((a,b)=>a+b.tot,0)})}
   const max=Math.max(100,...days.map(d=>d.tot)),w=560,h=140,pb=24,pt=18,bw=44,gap=(w-days.length*bw)/(days.length+1);
   return `<div class="cd chart-wrap"><h4>Last 7 days sales<small>${cur()}</small></h4><svg class="chart-bars" viewBox="0 0 ${w} ${h}">${days.map((d,i)=>{const x=gap+i*(bw+gap),bh=Math.max(2,Math.round((d.tot/max)*(h-pb-pt))),y=h-pb-bh;return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="5" fill="${d.tot>0?'var(--ac)':'var(--bd)'}"/><text x="${x+bw/2}" y="${y-4}" text-anchor="middle" font-size="10" fill="var(--mu)">${d.tot>0?fm(d.tot):'0'}</text><text x="${x+bw/2}" y="${h-6}" text-anchor="middle" font-size="11" fill="var(--mu)">${d.lbl}</text>`}).join('')}</svg></div>`;
 }
 
-function repCards(){if(!getNAV().some(x=>x[0]==='rep'))return'';const j=D.rep.filter(r=>(r.branch||D.activeBranch)===D.activeBranch),today=repSales().filter(b=>(b.branch||D.activeBranch)===D.activeBranch&&dk(b.t)===dk(Date.now())).reduce((a,b)=>a+b.tot,0);return `<div class="kp kp3"><div class="k"><small>Repair pending</small><b>${j.filter(r=>!['Ready','Delivered','Cancelled'].includes(r.st)).length}</b></div><div class="k"><small>Repair ready</small><b>${j.filter(r=>r.st==='Ready').length}</b></div><div class="k"><small>Aaj repair sales</small><b>${cur()} ${fm(today)}</b></div></div>`}
 function dashView(){
-  const tb=allSales().filter(b=>(b.branch||D.activeBranch)===D.activeBranch&&dk(b.t)===dk(Date.now()));
-  const s=tb.reduce((a,b)=>a+b.tot,0),pf=tb.reduce((a,b)=>a+(b.rep?b.pf:bpf(b)),0);
+  const tb=D.bills.filter(b=>(b.branch||D.activeBranch)===D.activeBranch&&dk(b.t)===dk(Date.now()));
+  const s=tb.reduce((a,b)=>a+b.tot,0),pf=tb.reduce((a,b)=>a+bpf(b),0);
   const low=D.items.filter(i=>i.q<=3).length,udTot=D.ud.reduce((a,c)=>a+(Number(c.bal)||0),0);
   const expSoon=B().hasExpiry?D.items.filter(i=>{const d=daysUntil(i.exp);return d!==null&&d<=30}).length:0;
   const folderLabel=D.cfg.backupFolderName?esc(D.cfg.backupFolderName):'Not selected';
@@ -571,7 +558,6 @@ function dashView(){
     <div class="k" style="border-color:#d97706"><small>Udhaar due</small><b>${cur()} ${fm(udTot)}</b></div>
     <div class="k" style="border-color:#dc2626"><small>${B().hasExpiry?'Expiring Soon (≤30d)':'Low stock (≤3)'}</small><b>${B().hasExpiry?expSoon:low}</b></div>
   </div>
-  ${repCards()}
   ${salesChartSVG()}
   <div class="two" style="margin-top:14px">${stockMini()}${panel()}</div>`;
 }
@@ -590,13 +576,11 @@ function stockView(){return `<div class="tbar"><h3 style="margin:0;font-weight:6
 
 /* Special Views */
 const ST=['Received','Checking','Waiting for Parts','In Progress','Ready','Delivered','Cancelled'];
-const repList=()=>{const q=String(S.repQ||'').trim().toLowerCase(),f=S.repF||'All';return D.rep.filter(r=>(f==='All'||(f==='Pending'?!['Ready','Delivered','Cancelled'].includes(r.st):r.st===f))&&(!q||[r.n,r.ph,r.imei,r.dv,r.id].join(' ').toLowerCase().includes(q)))};
 const repView=()=>{
   const isAuto=B().id==='autoparts';
   return `<div class="tbar"><h3 style="margin:0;font-weight:600">${isAuto?'Service & Workshop Jobs':'Repair Jobs'}</h3><button class="b1" data-new="rep">+ New job</button></div>
-  <div class="rw" style="flex-wrap:wrap;margin-bottom:10px"><input id="repq" placeholder="Naam, phone, IMEI ya job #" value="${esc(S.repQ||'')}" style="flex:1;min-width:180px">${['All','Pending','Ready','Delivered','Cancelled'].map(f=>`<button class="${(S.repF||'All')===f?'b1':'b2'} sm" data-rf="${f}" style="flex:none">${f}</button>`).join('')}</div>
   <div class="cd" style="overflow-x:auto"><table><tr><th>Customer</th><th>${isAuto?'Vehicle / Model':'Device'}</th><th>Issue / ${isAuto?'Reg #':'IMEI'}</th><th>Charge / Balance</th><th>Status</th><th></th></tr>
-  ${repList().map(r=>`<tr><td>${esc(r.n)}<br><small>${esc(r.ph)}</small></td><td>${esc(r.dv)}${r.wr?`<br><small class="mt">Warranty: ${esc(r.wr)}</small>`:''}</td><td>${esc(r.is)}${r.imei?`<br><small>${isAuto?'Reg':'IMEI'}: ${esc(r.imei)}</small>`:''}${r.parts?`<br><small>Parts: ${esc(r.parts)}</small>`:''}</td><td>${cur()} ${fm(r.ch)}<br><small>Bal: ${fm(Math.max(0,(+r.ch||0)-(+r.adv||0)))}</small></td><td><select data-st="${r.id}" style="width:auto">${ST.map(s=>`<option ${s===r.st?'selected':''}>${s}</option>`).join('')}</select>${r.st==='Delivered'&&r.dt?`<br><small>${dstr(r.dt)} · ${r.pm||'Cash'}</small>`:''}</td><td><button class="bwa sm" data-warep="${r.id}">WA</button> <button class="b2 sm" data-prrep="${r.id}">Ticket</button> <button class="b2 sm" data-ed="rep:${r.id}">Edit</button> <button class="b2 sm" data-del="rep:${r.id}">Del</button></td></tr>`).join('')||'<tr><td colspan="6" class="mt">No jobs found</td></tr>'}</table></div>`;
+  ${D.rep.map(r=>`<tr><td>${esc(r.n)}<br><small>${esc(r.ph)}</small></td><td>${esc(r.dv)}${r.wr?`<br><small class="mt">Warranty: ${esc(r.wr)}</small>`:''}</td><td>${esc(r.is)}${r.imei?`<br><small>${isAuto?'Reg':'IMEI'}: ${esc(r.imei)}</small>`:''}${r.parts?`<br><small>Parts: ${esc(r.parts)}</small>`:''}</td><td>${cur()} ${fm(r.ch)}<br><small>Bal: ${fm(Math.max(0,(+r.ch||0)-(+r.adv||0)))}</small></td><td><select data-st="${r.id}" style="width:auto">${ST.map(s=>`<option ${s===r.st?'selected':''}>${s}</option>`).join('')}</select></td><td><button class="b2 sm" data-prrep="${r.id}">Ticket</button> <button class="b2 sm" data-ed="rep:${r.id}">Edit</button> <button class="b2 sm" data-del="rep:${r.id}">Del</button></td></tr>`).join('')||'<tr><td colspan="6" class="mt">No jobs yet</td></tr>'}</table></div>`;
 };
 
 function expAlertView(){
@@ -624,14 +608,14 @@ const udView=()=>`<div class="cd" style="overflow-x:auto"><h4>Udhaar ledger<smal
 
 const supView=()=>`<div class="tbar"><h3 style="margin:0;font-weight:600">Suppliers</h3><div class="rw" style="flex:none"><button class="b2" data-new="pur">+ Record purchase</button><button class="b1" data-new="sup">+ Add supplier</button></div></div><div class="cd" style="overflow-x:auto"><table><tr><th>Name</th><th>Phone</th><th>Supplies</th><th>Amount due</th><th></th></tr>${D.sup.map(s=>`<tr><td>${esc(s.n)}</td><td>${esc(s.ph)}</td><td>${esc(s.it)}</td><td class="${s.due>0?'lo':''}">${cur()} ${fm(s.due)}</td><td><button class="b2 sm" data-ed="sup:${s.id}">Edit</button> <button class="b2 sm" data-del="sup:${s.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="mt">No suppliers yet</td></tr>'}</table></div><div class="cd" style="overflow-x:auto"><h4>Recent purchases (Stock In log)</h4><table><tr><th>Date</th><th>Item</th><th>Supplier</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr>${D.pur.slice().reverse().slice(0,30).map(p=>`<tr><td>${dstr(p.t)} ${tm(p.t)}</td><td>${esc(p.itemName)}</td><td>${esc(p.supName||'-')}</td><td>${p.q}</td><td>${fm(p.k)}</td><td>${cur()} ${fm(p.q*p.k)}</td></tr>`).join('')||'<tr><td colspan="6" class="mt">No purchases yet</td></tr>'}</table></div>`;
 
-function dayData(){const rq=S.rq.trim().toLowerCase(),all=allSales().filter(b=>(b.branch||D.activeBranch)===D.activeBranch),bl=rq?all.filter(b=>String(b.no).includes(rq)||(b.cust||'').toLowerCase().includes(rq)||(b.ph||'').toLowerCase().includes(rq)):all.filter(b=>dk(b.t)===S.rd),sm=f=>bl.filter(f).reduce((a,b)=>a+b.tot,0);return{bl,tot:sm(()=>1),cash:bl.reduce((a,b)=>a+paid(b,'Cash'),0),card:bl.reduce((a,b)=>a+paid(b,'Card'),0),ud:bl.reduce((a,b)=>a+paid(b,'Udhaar'),0),pf:bl.reduce((a,b)=>a+(b.rep?b.pf:bpf(b)),0)}}
-function rptView(){const d=dayData();return `<div class="tbar"><div class="rw" style="flex:none"><label class="rw" style="flex:none">Date <input type="date" id="rd" value="${S.rd}" style="width:auto"></label><input id="rq" placeholder="Search bill #, customer, phone" value="${esc(S.rq)}" style="width:230px"></div><button class="b1" data-prr="1">Print day report</button></div><div class="kp kp3"><div class="k"><small>Bills</small><b>${d.bl.length}</b></div><div class="k"><small>Total sales</small><b>${cur()} ${fm(d.tot)}</b></div><div class="k" style="border-color:#16a34a"><small>Profit</small><b>${cur()} ${fm(d.pf)}</b></div><div class="k"><small>Cash</small><b>${cur()} ${fm(d.cash)}</b></div><div class="k"><small>Card</small><b>${cur()} ${fm(d.card)}</b></div><div class="k" style="border-color:#d97706"><small>Udhaar</small><b>${cur()} ${fm(d.ud)}</b></div></div><div class="cd" style="overflow-x:auto"><table><tr><th>Bill</th><th>Time</th><th>Customer</th><th>Items</th><th>Pay</th><th>Total</th><th></th></tr>${d.bl.map(b=>`<tr><td>#${b.no}</td><td>${dstr(b.t)} ${tm(b.t)}</td><td>${esc(b.cust)}</td><td>${b.lines.map(l=>esc(l.n)+' x'+l.q).join(', ')}</td><td>${b.pm}</td><td><b>${cur()} ${fm(b.tot)}</b></td><td style="white-space:nowrap">${b.rep?'':`<button class="b2 sm" data-rp="${b.no}">Print</button> <button class="bwa sm" data-wa="${b.no}">WA</button> <button class="b2 sm" data-db="${b.no}">Del</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="mt">No bills found</td></tr>'}</table></div>`}
+function dayData(){const rq=S.rq.trim().toLowerCase(),all=D.bills.filter(b=>(b.branch||D.activeBranch)===D.activeBranch),bl=rq?all.filter(b=>String(b.no).includes(rq)||(b.cust||'').toLowerCase().includes(rq)||(b.ph||'').toLowerCase().includes(rq)):all.filter(b=>dk(b.t)===S.rd),sm=f=>bl.filter(f).reduce((a,b)=>a+b.tot,0);return{bl,tot:sm(()=>1),cash:sm(b=>b.pm==='Cash'),card:sm(b=>b.pm==='Card'),ud:sm(b=>b.pm==='Udhaar'),pf:bl.reduce((a,b)=>a+bpf(b),0)}}
+function rptView(){const d=dayData();return `<div class="tbar"><div class="rw" style="flex:none"><label class="rw" style="flex:none">Date <input type="date" id="rd" value="${S.rd}" style="width:auto"></label><input id="rq" placeholder="Search bill #, customer, phone" value="${esc(S.rq)}" style="width:230px"></div><button class="b1" data-prr="1">Print day report</button></div><div class="kp kp3"><div class="k"><small>Bills</small><b>${d.bl.length}</b></div><div class="k"><small>Total sales</small><b>${cur()} ${fm(d.tot)}</b></div><div class="k" style="border-color:#16a34a"><small>Profit</small><b>${cur()} ${fm(d.pf)}</b></div><div class="k"><small>Cash</small><b>${cur()} ${fm(d.cash)}</b></div><div class="k"><small>Card</small><b>${cur()} ${fm(d.card)}</b></div><div class="k" style="border-color:#d97706"><small>Udhaar</small><b>${cur()} ${fm(d.ud)}</b></div></div><div class="cd" style="overflow-x:auto"><table><tr><th>Bill</th><th>Time</th><th>Customer</th><th>Items</th><th>Pay</th><th>Total</th><th></th></tr>${d.bl.map(b=>`<tr><td>#${b.no}</td><td>${dstr(b.t)} ${tm(b.t)}</td><td>${esc(b.cust)}</td><td>${b.lines.map(l=>esc(l.n)+' x'+l.q).join(', ')}</td><td>${b.pm}</td><td><b>${cur()} ${fm(b.tot)}</b></td><td style="white-space:nowrap"><button class="b2 sm" data-rp="${b.no}">Print</button> <button class="bwa sm" data-wa="${b.no}">WA</button> <button class="b2 sm" data-db="${b.no}">Del</button></td></tr>`).join('')||'<tr><td colspan="7" class="mt">No bills found</td></tr>'}</table></div>`}
 
 function branchName(id){return (D.branches.find(b=>b.id===id)||{}).name||'Main Branch'}
 function branchBar(){return `<div class="cd"><label>Active branch <select id="activeBranch" style="width:auto;margin-left:8px">${D.branches.map(b=>`<option value="${esc(b.id)}" ${b.id===D.activeBranch?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label></div>`}
 function expenseView(){const rows=D.expenses.filter(x=>x.branch===D.activeBranch).slice().reverse();const total=rows.reduce((a,x)=>a+(+x.amount||0),0);return `${branchBar()}<div class="tbar"><h3>Expenses</h3><button class="b1" data-exp-add="1">+ Add expense</button></div><div class="kp"><div class="k"><small>Expenses recorded</small><b>${rows.length}</b></div><div class="k"><small>Total expenses</small><b>${cur()} ${fm(total)}</b></div></div><div class="cd" style="overflow:auto"><table><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th></th></tr>${rows.map(x=>`<tr><td>${dstr(x.t)}</td><td>${esc(x.cat)}</td><td>${esc(x.note||'')}</td><td>${cur()} ${fm(x.amount)}</td><td><button class="b2 sm" data-exp-del="${x.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No expenses recorded.</td></tr>'}</table></div>`}
 function customerView(){return `${branchBar()}<div class="tbar"><h3>Customer Directory</h3><button class="b1" data-cust-add="1">+ Add customer</button></div><div class="cd" style="overflow:auto"><table><tr><th>Name</th><th>Phone</th><th>Notes</th><th>Sales</th></tr>${D.customers.map(c=>{const count=D.bills.filter(b=>b.cust&&b.cust.toLowerCase()===c.name.toLowerCase()).length;return `<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.note||'')}</td><td>${count}</td></tr>`}).join('')||'<tr><td colspan="4">No customer records yet.</td></tr>'}</table></div>`}
-function branchesView(){return `<div class="tbar"><h3>Branch Management</h3><button class="b1" data-branch-add="1">+ Add branch</button></div><div class="cd">${D.branches.map(b=>`<div class="ln"><b>${esc(b.name)}</b><span>${esc(b.address||'')}</span><button class="b2 sm" data-branch-edit="${esc(b.id)}">Edit</button></div>`).join('')}</div>${branchBar()}<div class="cd"><h4>Branch activity</h4><table><tr><th>Branch</th><th>Sales</th></tr>${D.branches.map(b=>`<tr><td>${esc(b.name)}</td><td>${cur()} ${fm(allSales().filter(x=>x.branch===b.id).reduce((a,x)=>a+x.tot,0))}</td></tr>`).join('')}</table></div>`}
+function branchesView(){return `<div class="tbar"><h3>Branch Management</h3><button class="b1" data-branch-add="1">+ Add branch</button></div><div class="cd">${D.branches.map(b=>`<div class="ln"><b>${esc(b.name)}</b><span>${esc(b.address||'')}</span><button class="b2 sm" data-branch-edit="${esc(b.id)}">Edit</button></div>`).join('')}</div>${branchBar()}<div class="cd"><h4>Branch activity</h4><table><tr><th>Branch</th><th>Sales</th></tr>${D.branches.map(b=>`<tr><td>${esc(b.name)}</td><td>${cur()} ${fm(D.bills.filter(x=>x.branch===b.id).reduce((a,x)=>a+x.tot,0))}</td></tr>`).join('')}</table></div>`}
 
 const SAMPLE={no:1,t:Date.now(),cust:'',ph:'',pm:'Cash',lines:[{n:'Sample item',q:2,p:500,c:0},{n:'Another item',q:1,p:1200,c:0}],tot:2200};
 function opts(){return `<div class="cd st" style="margin-top:14px"><h4>App options</h4>
@@ -655,7 +639,7 @@ function opts(){return `<div class="cd st" style="margin-top:14px"><h4>App optio
 function setView(){const c=D.cfg;return `<div class="two"><div class="cd st"><h4>Shop settings<small>saved automatically</small></h4><label>Shop name<input data-cfg="name" value="${esc(c.name)}"></label><label>Address<textarea data-cfg="addr" rows="3">${esc(c.addr)}</textarea></label><label>WhatsApp numbers (printed on every bill)</label><div class="chs">${c.nums.map((n,i)=>`<span class="ch">${esc(n)} <button data-dn="${i}">x</button></span>`).join('')||'<span class="mt">None added</span>'}</div><div class="rw"><input id="nn" placeholder="e.g. 0300 1234567"><button class="b1" data-an="1" style="flex:none">Add number</button></div><label>Company logo</label><div class="rw">${c.logo?`<img src="${c.logo}" class="pv" alt="Logo"><button class="b2 sm" data-rl="1">Remove logo</button>`:''}<input type="file" id="lf" accept="image/*"></div><label>Bill footer message<textarea data-cfg="foot" rows="3">${esc(c.foot)}</textarea></label></div><div class="cd"><h4>Bill preview</h4><div class="pvb" id="pvb">${rcpt(SAMPLE)}</div></div></div>${opts()}`}
 
 function rcpt(b){const c=D.cfg,d=new Date(b.t);return `<div class="rc" style="width:${(+c.pw||80)-8}mm">${c.logo?`<img src="${c.logo}" class="lg" alt="">`:''}<h2>${esc(c.name)}</h2><p>${esc(c.addr).replace(/\n/g,'<br>')}</p>${c.nums.length?`<p>WhatsApp: ${c.nums.map(esc).join(', ')}</p>`:''}<hr><div class="sp2"><span>Bill #${b.no}</span><span>${d.toLocaleDateString('en-GB')} ${tm(b.t)}</span></div>${b.orderType&&B().isRestaurant?`<div style="text-align:left">Order: ${esc(b.orderType)} ${b.tableNo?'('+esc(b.tableNo)+')':''}</div>`:''}${b.cust?`<div style="text-align:left">Customer: ${esc(b.cust)}${b.ph?' ('+esc(b.ph)+')':''}</div>`:''}<hr><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amt</th></tr>${b.lines.map(l=>`<tr><td>${esc(l.n)}${l.exp?'<br><small>Exp:'+esc(l.exp)+'</small>':''}</td><td>${l.q}</td><td>${fm(l.p)}</td><td>${fm(l.p*l.q)}</td></tr>`).join('')}</table><hr>${b.disc?`<div class="sp2"><span>Discount</span><span>- ${fm(b.disc)}</span></div>`:''}<div class="sp2 big"><span>TOTAL</span><span>${cur()} ${fm(b.tot)}</span></div><div style="text-align:left">Paid by: ${b.pm}</div>${b.note?`<div style="text-align:left;margin-top:4px">Note: ${esc(b.note)}</div>`:''}<hr><p>${esc(c.foot).replace(/\n/g,'<br>')}</p></div>`}
-function repTicket(r){const c=D.cfg;return `<div class="rc" style="width:${(+c.pw||80)-8}mm"><h2>${esc(c.name)}</h2><p><b>JOB TICKET #${r.id}</b></p><hr><div style="text-align:left"><p>Date: ${dstr(r.t||Date.now())}</p><p>Customer: ${esc(r.n)} ${r.ph?'('+esc(r.ph)+')':''}</p><p>${B().id==='autoparts'?'Vehicle':'Device'}: ${esc(r.dv)}</p><p>Issue: ${esc(r.is||'-')}</p><p>Status: ${esc(r.st)}</p>${r.st==='Delivered'&&r.dt?`<p>Delivered: ${dstr(r.dt)} (${r.pm||'Cash'})</p>`:''}</div><hr><div class="sp2 big"><span>Estimated</span><span>${cur()} ${fm(r.ch)}</span></div><hr><p>${esc(c.foot).replace(/\n/g,'<br>')}</p></div>`}
+function repTicket(r){const c=D.cfg;return `<div class="rc" style="width:${(+c.pw||80)-8}mm"><h2>${esc(c.name)}</h2><p><b>JOB TICKET #${r.id}</b></p><hr><div style="text-align:left"><p>Date: ${dstr(r.t||Date.now())}</p><p>Customer: ${esc(r.n)} ${r.ph?'('+esc(r.ph)+')':''}</p><p>${B().id==='autoparts'?'Vehicle':'Device'}: ${esc(r.dv)}</p><p>Issue: ${esc(r.is||'-')}</p><p>Status: ${esc(r.st)}</p></div><hr><div class="sp2 big"><span>Estimated</span><span>${cur()} ${fm(r.ch)}</span></div><hr><p>${esc(c.foot).replace(/\n/g,'<br>')}</p></div>`}
 function kotTicket(b){const c=D.cfg;return `<div class="rc" style="width:${(+c.pw||80)-8}mm"><h2>${esc(c.name)}</h2><p><b>KITCHEN ORDER #${b.no||'NEW'}</b></p><p>${esc(b.orderType||S.orderType)} ${b.tableNo||S.tableNo?'| '+esc(b.tableNo||S.tableNo):''}</p><hr><table><tr><th>Item</th><th>Qty</th></tr>${b.lines.map(l=>`<tr><td>${esc(l.n)}</td><td><b>x${l.q}</b></td></tr>`).join('')}</table>${b.note?`<hr><p style="text-align:left">Note: ${esc(b.note)}</p>`:''}<hr><p>${tm(b.t||Date.now())}</p></div>`}
 function pr(h,cls){const p=$('#pr');p.className=cls||'';p.innerHTML=h;setTimeout(()=>window.print(),60)}
 function rptPrint(){const d=dayData(),c=D.cfg;pr(`<div class="rp"><h2 style="margin:0">${esc(c.name)}</h2><p>Report: ${S.rq?'Search "'+esc(S.rq)+'"':S.rd}</p><table><tr><th>Bill</th><th>Time</th><th>Customer</th><th>Items</th><th>Pay</th><th>Total</th></tr>${d.bl.map(b=>`<tr><td>#${b.no}</td><td>${dstr(b.t)} ${tm(b.t)}</td><td>${esc(b.cust)}</td><td>${b.lines.map(l=>esc(l.n)+' x'+l.q).join(', ')}</td><td>${b.pm}</td><td>${fm(b.tot)}</td></tr>`).join('')}</table><p><b>Bills: ${d.bl.length} | Total: ${cur()} ${fm(d.tot)} | Cash: ${fm(d.cash)} | Card: ${fm(d.card)} | Udhaar: ${fm(d.ud)} | Profit: ${fm(d.pf)}</b></p></div>`,'rp')}
@@ -694,7 +678,7 @@ function fItem(x){
 }
 
 function fPur(preId){if(!D.items.length){alert('Add an item in Stock first.');return}const pre=D.items.find(i=>i.id===preId)||D.items[0];form('Stock In / Purchase',[{k:'itemId',l:'Item',o:D.items.map(i=>({v:i.id,l:`${i.n} (Qty: ${i.q})`})),v:pre.id},{k:'supId',l:'Supplier (optional)',o:[{v:'',l:'— None —'},...D.sup.map(s=>({v:s.id,l:s.n}))],v:''},{k:'q',l:'Quantity received',t:'number',v:1},{k:'k',l:'Unit cost price',t:'number',v:pre.k}],v=>{const item=it(+v.itemId),q=+v.q,k=+v.k||0;if(!item||q<=0)return 'Enter valid quantity';item.q+=q;if(k>0)item.k=k;const sup=v.supId?D.sup.find(s=>s.id===+v.supId):null;D.pur.push({id:D.id++,t:Date.now(),itemId:item.id,itemName:item.n,supId:sup?sup.id:null,supName:sup?sup.n:'',q,k});save();render()})}
-function fRep(x){const isAuto=B().id==='autoparts',o=x||{st:'Received'};form(x?'Edit job':'New job',[{k:'n',l:'Customer name',v:o.n},{k:'ph',l:'Phone',v:o.ph},{k:'dv',l:isAuto?'Vehicle / Bike Model':'Device / model',v:o.dv},{k:'imei',l:isAuto?'Vehicle Reg #':'IMEI / serial number',v:o.imei},{k:'is',l:'Issue / Work required',v:o.is},{k:'parts',l:'Parts used',v:o.parts},{k:'pc',l:'Parts ki lagat (cost)',t:'number',v:o.pc},{k:'ch',l:'Charge',t:'number',v:o.ch},{k:'adv',l:'Advance received',t:'number',v:o.adv},{k:'wr',l:'Warranty note',v:o.wr},{k:'st',l:'Status',o:ST,v:o.st}],v=>{if(!v.n||!v.dv)return 'Enter customer name and device/vehicle';if(!x)D.rep.push(x={id:D.id++,t:Date.now(),branch:D.activeBranch,st:'Received'});Object.assign(x,{n:v.n,ph:v.ph,dv:v.dv,imei:v.imei,is:v.is,parts:v.parts,pc:+v.pc||0,ch:+v.ch||0,adv:+v.adv||0,wr:v.wr});changeSt(x,v.st)})}
+function fRep(x){const isAuto=B().id==='autoparts',o=x||{st:'Received'};form(x?'Edit job':'New job',[{k:'n',l:'Customer name',v:o.n},{k:'ph',l:'Phone',v:o.ph},{k:'dv',l:isAuto?'Vehicle / Bike Model':'Device / model',v:o.dv},{k:'imei',l:isAuto?'Vehicle Reg #':'IMEI / serial number',v:o.imei},{k:'is',l:'Issue / Work required',v:o.is},{k:'parts',l:'Parts used',v:o.parts},{k:'ch',l:'Charge',t:'number',v:o.ch},{k:'adv',l:'Advance received',t:'number',v:o.adv},{k:'wr',l:'Warranty note',v:o.wr},{k:'st',l:'Status',o:ST,v:o.st}],v=>{if(!v.n||!v.dv)return 'Enter customer name and device/vehicle';if(!x)D.rep.push(x={id:D.id++,t:Date.now(),branch:D.activeBranch});Object.assign(x,{n:v.n,ph:v.ph,dv:v.dv,imei:v.imei,is:v.is,parts:v.parts,ch:+v.ch||0,adv:+v.adv||0,wr:v.wr,st:v.st});save();render()})}
 function fSup(x){const o=x||{};form(x?'Edit supplier':'Add supplier',[{k:'n',l:'Supplier name',v:o.n},{k:'ph',l:'Phone',v:o.ph},{k:'it',l:'What they supply',v:o.it},{k:'due',l:'Amount due',t:'number',v:o.due}],v=>{if(!v.n)return 'Enter supplier name';if(!x)D.sup.push(x={id:D.id++});Object.assign(x,{n:v.n,ph:v.ph,it:v.it,due:+v.due||0});save();render()})}
 function showUdHist(i){const c=D.ud[i],o=document.createElement('div');o.className='ov';const rows=(c.hist||[]).slice().reverse().map(h=>`<tr><td>${dstr(h.t)} ${tm(h.t)}</td><td>${esc(h.type)}</td><td class="${h.amt>=0?'lo':'okt'}">${h.amt>=0?'+':''}${fm(h.amt)}</td></tr>`).join('')||'<tr><td colspan="3" class="mt">No history yet</td></tr>';o.innerHTML=`<div class="md"><h3>${esc(c.n)} — Udhaar History</h3><p class="mt" style="margin:0">Balance: <b>${cur()} ${fm(c.bal)}</b></p><table style="font-size:12px"><tr><th>Date</th><th>Action</th><th>Amount</th></tr>${rows}</table><div class="rw"><button class="b1" data-x="1">Close</button></div></div>`;document.body.appendChild(o);o.querySelector('[data-x]').onclick=()=>o.remove()}
 function add(id){const i=it(id);if(!i)return;const l=S.cart.find(x=>x.id===id),n=(l?l.q:0)+1;S.msg='';if(n>i.q)S.err='Only '+i.q+' in stock: '+i.n;else{S.err='';l?l.q=n:S.cart.push({id,q:1})}render()}
@@ -741,12 +725,10 @@ else if(t=g('data-wa')){const b=D.bills.find(x=>x.no===+t.dataset.wa);if(b)openW
 else if(t=g('data-new')){({item:fItem,rep:fRep,sup:fSup,pur:()=>fPur()})[t.dataset.new]()}
 else if(t=g('data-sin'))fPur(+t.dataset.sin);
 else if(t=g('data-ed')){const[k,id]=t.dataset.ed.split(':'),a={item:D.items,rep:D.rep,sup:D.sup}[k];({item:fItem,rep:fRep,sup:fSup})[k](a.find(x=>x.id===+id))}
-else if(t=g('data-del')){const[k,id]=t.dataset.del.split(':');if(confirm('Delete this entry?')){if(k==='rep'){const r=D.rep.find(x=>x.id===+id);if(r){r.st='Cancelled';repUd(r)}}const key={item:'items',rep:'rep',sup:'sup'}[k];D[key]=D[key].filter(x=>x.id!==+id);S.cart=S.cart.filter(l=>it(l.id));save();render()}}
+else if(t=g('data-del')){const[k,id]=t.dataset.del.split(':');if(confirm('Delete this entry?')){const key={item:'items',rep:'rep',sup:'sup'}[k];D[key]=D[key].filter(x=>x.id!==+id);S.cart=S.cart.filter(l=>it(l.id));save();render()}}
 else if(t=g('data-rc')){const i=+t.dataset.rc,a=+$('#r'+i).value;if(a>0){D.ud[i].bal=Math.max(0,D.ud[i].bal-a);D.ud[i].hist=D.ud[i].hist||[];D.ud[i].hist.push({t:Date.now(),type:'Payment received',amt:-a});save();render()}}
 else if(t=g('data-udh'))showUdHist(+t.dataset.udh);
 else if(t=g('data-rp')){const b=D.bills.find(x=>x.no===+t.dataset.rp);pr(rcpt(b),'')}
-else if(t=g('data-warep')){const r=D.rep.find(x=>x.id===+t.dataset.warep);if(r)waRep(r)}
-else if(t=g('data-rf')){S.repF=t.dataset.rf;render()}
 else if(t=g('data-prrep')){const r=D.rep.find(x=>x.id===+t.dataset.prrep);if(r)pr(repTicket(r),'')}
 else if(t=g('data-db')){const b=D.bills.find(x=>x.no===+t.dataset.db);if(b&&confirm('Delete bill #'+b.no+'?')){b.lines.forEach(l=>{const m=it(l.id);if(m)m.q+=l.q});if(b.pm==='Udhaar'){const c=D.ud.find(x=>x.n.toLowerCase()===b.cust.toLowerCase());if(c){c.bal=Math.max(0,c.bal-b.tot);c.hist=c.hist||[];c.hist.push({t:Date.now(),type:'Bill #'+b.no+' deleted',amt:-b.tot})}}D.bills=D.bills.filter(x=>x!==b);save();render()}}
 else if(t=g('data-th')){D.cfg.theme=t.dataset.th==='toggle'?(D.cfg.theme==='dark'?'light':'dark'):t.dataset.th;save();render()}
@@ -779,7 +761,6 @@ else if(g('data-apply-field-code'))applyFieldByCode($('#fieldUnlockCode')?.value
 
 document.addEventListener('input',e=>{const t=e.target;
 if(t.id==='q'){S.q=t.value;const mini=$('#stockMiniBox');if(mini)mini.innerHTML=stockMiniHTML();const tbl=$('#stockTableBox');if(tbl)tbl.innerHTML=stockTableHTML()}
-else if(t.id==='repq'){S.repQ=t.value;const p=t.selectionStart;render();const n=$('#repq');if(n){n.focus();n.setSelectionRange(p,p)}}
 else if(t.id==='rq'){S.rq=t.value;const pos=t.selectionStart;render();const nrq=$('#rq');if(nrq){nrq.focus();nrq.setSelectionRange(pos,pos)}}
 else if(t.id==='cn')S.cn=t.value;
 else if(t.id==='cp')S.cp=t.value;
@@ -792,7 +773,7 @@ else if(t.dataset.cfg){D.cfg[t.dataset.cfg]=t.value;save();const p=$('#pvb');if(
 document.addEventListener('change',e=>{const t=e.target;
 if(t.id==='activeBranch'){D.activeBranch=t.value;save();render()}
 else if(t.id==='ot'){S.orderType=t.value}
-else if(t.dataset.st){const r=D.rep.find(r=>r.id===+t.dataset.st);changeSt(r,t.value);if(t.value==='Delivered')render()}
+else if(t.dataset.st){D.rep.find(r=>r.id===+t.dataset.st).st=t.value;save()}
 else if(t.id==='bf'&&t.files[0]){const f=new FileReader();f.onload=()=>{try{const o=JSON.parse(f.result);if(!o.items||!o.bills)throw 0;if(confirm('Restore backup?')){D=o;save();render()}}catch(x){alert('Invalid backup file.')}};f.readAsText(t.files[0])}
 else if(t.id==='rd'){S.rd=t.value||dk(Date.now());render()}
 else if(t.id==='lf'&&t.files[0]){const im=new Image();im.onload=()=>{const m=Math.min(1,300/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*m;c.height=im.height*m;c.getContext('2d').drawImage(im,0,0,c.width,c.height);D.cfg.logo=c.toDataURL('image/png');save();render()};im.src=URL.createObjectURL(t.files[0])}
@@ -827,7 +808,7 @@ function showCelebrationIntro(){
 }
 
 /* ==== STEP 2: ONE-TIME BUSINESS TYPE SELECTOR + CUSTOM WHATSAPP CONTACT ==== */
-function mqText(){return ((D.cfg.onboarded&&D.cfg.name||'ALQAB MOBILE').toUpperCase()+' \u00a0•\u00a0 ').repeat(30)}
+function mqText(){return ((D.cfg.onboarded&&D.cfg.name||'A M POS').toUpperCase()+' \u00a0•\u00a0 ').repeat(30)}
 function mqHTML(){return '<div class="mq" aria-hidden="true">'+('<div>'+esc(mqText())+'</div>').repeat(18)+'</div>'}
 function paintMq(){const t=mqText();document.querySelectorAll('.mq div').forEach(d=>{if(d.textContent!==t)d.textContent=t})}
 function dodgeBtn(b){b.animate([0,-55,55,-40,40,-18,0].map(x=>({transform:`translateX(${x}px) rotate(${x/8}deg)`})),{duration:650,easing:'ease-in-out'})}
@@ -1183,9 +1164,9 @@ async function pickReportFolder(){
   try{const h=await window.showDirectoryPicker({mode:'readwrite'});await saveFolderHandle(h);D.cfg.backupFolderName=h.name;save();return h.name}catch(e){return null}
 }
 function getTodaySummary(){
-  const today=dk(Date.now()),bl=allSales().filter(b=>(b.branch||D.activeBranch)===D.activeBranch&&dk(b.t)===today),sum=f=>bl.filter(f).reduce((a,b)=>a+b.tot,0);
+  const today=dk(Date.now()),bl=D.bills.filter(b=>(b.branch||D.activeBranch)===D.activeBranch&&dk(b.t)===today),sum=f=>bl.filter(f).reduce((a,b)=>a+b.tot,0);
   const exp=(D.expenses||[]).filter(x=>x.branch===D.activeBranch&&dk(x.t)===today).reduce((a,x)=>a+(+x.amount||0),0);
-  return{today,branch:branchName(D.activeBranch),count:bl.length,bl,tot:sum(()=>1),cash:bl.reduce((a,b)=>a+paid(b,'Cash'),0),card:bl.reduce((a,b)=>a+paid(b,'Card'),0),ud:bl.reduce((a,b)=>a+paid(b,'Udhaar'),0),pf:bl.reduce((a,b)=>a+(b.rep?b.pf:bpf(b)),0),exp};
+  return{today,branch:branchName(D.activeBranch),count:bl.length,bl,tot:sum(()=>1),cash:sum(b=>b.pm==='Cash'),card:sum(b=>b.pm==='Card'),ud:sum(b=>b.pm==='Udhaar'),pf:bl.reduce((a,b)=>a+bpf(b),0),exp};
 }
 function buildDailyReportHTML(s){return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(D.cfg.name)} ${s.today}</title><style>body{font:13px Arial;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:6px}</style></head><body><h1>${esc(D.cfg.name)}</h1><p>Date: ${s.today} | Sales: ${cur()} ${fm(s.tot)} | Profit: ${cur()} ${fm(s.pf)}</p><table><tr><th>Bill</th><th>Time</th><th>Customer</th><th>Pay</th><th>Total</th></tr>${s.bl.map(b=>`<tr><td>#${b.no}</td><td>${tm(b.t)}</td><td>${esc(b.cust||'-')}</td><td>${b.pm}</td><td>${fm(b.tot)}</td></tr>`).join('')}</table></body></html>`}
 async function saveDailyReportToFolder(s){
@@ -1385,58 +1366,123 @@ b.onclick=()=>{if(p){p.prompt();p=null}else alert('Yeh link Google Chrome mein k
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')})();
 </script>
 <style>@media print{#inst{display:none}}</style>
-<style>
-.bn{display:none}.st-w{background:#fde68a!important;color:#713f12}.st-g{background:#bbf7d0!important;color:#14532d}.st-x{background:#fecaca!important;color:#7f1d1d}
-#inst{padding:7px 11px!important;font-size:12px}
-@media(max-width:700px){
-body{padding-bottom:70px}#sb:not(.open) .nv{display:none}#inst{bottom:74px!important}
-.bn{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;background:var(--cd);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:4px}.bn button{flex:1;padding:12px 2px;font-weight:600}
-#v table,#v tbody,#v tr,#v td{display:block;width:100%}#v tr:has(th){display:none}#v tr{border-bottom:2px solid var(--bd);padding:8px 0}#v td{border:0;padding:3px 0;overflow-wrap:anywhere}#v td[data-l]:before{content:attr(data-l)": ";color:var(--mu);font-size:12px}
-#v .tbar,#v .tbar .rw{flex-wrap:wrap}#v input,#v select{max-width:100%}#v .rw{flex-wrap:wrap}#v .tbar>.rw{flex:1 1 100%!important;min-width:0}#v #rq{width:100%!important}}
+<style id="v2">
+:root{--bg:#fff!important;--cd:#fff!important;--tx:#141414!important;--mu:#666!important;--bd:#e4e4e4!important;--bd2:#eee!important;--bc:#ccc!important;--in:#f6f6f6!important;--ac:#141414!important;--b2:#f2f2f2!important;--hv:#f4f4f4!important;--hi:#fff!important;--lw:#ddd!important;--g1:#222!important;--g2:#000!important;--on:#fff!important;--sh:0 1px 4px rgba(0,0,0,.1)!important}
+:root[data-theme=dark]{--bg:#000!important;--cd:#121011!important;--tx:#f5f0f1!important;--mu:#aa9ca0!important;--bd:#3a1c25!important;--bd2:#2a161c!important;--bc:#52232f!important;--in:#1a1517!important;--ac:#e2889c!important;--b2:#241a1d!important;--hv:#2a161c!important;--hi:#121011!important;--lw:#000!important;--g1:#8c1c38!important;--g2:#6d0f28!important}
+body,#auth{background:var(--bg)!important}
+.cd,.md,.gm,.k{border:1px solid var(--bd)!important;border-radius:14px!important}
+.cd,.md,.gm{background:var(--cd)!important}
+.b1,.b2,.bwa,input,select,textarea{border-radius:10px!important;box-shadow:none!important}
+.b1,.nv.on,#auth .go,.endday-btn{background:linear-gradient(var(--g1),var(--g2))!important;color:#fff!important}
+.b2{background:var(--b2)!important;color:var(--tx)!important}
+button.k{background:var(--cd);color:var(--tx);text-align:left;border-top:3px solid var(--g1)!important}
+button.k small:after{content:' ›'}
+#bnav,.pbill{display:none}
+.ls{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}
+[data-dev=phone] #app{display:block}
+[data-dev=phone] #sb,[data-dev=phone] .two>#stockMiniBox{display:none}
+[data-dev=phone] .two{grid-template-columns:1fr}
+[data-dev=phone] main{padding:12px 12px 90px;font-size:16px}
+[data-dev=phone] input,[data-dev=phone] select{font-size:16px;min-height:44px}
+[data-dev=phone] .kp{grid-template-columns:1fr 1fr}
+[data-dev=phone] .k b{font-size:20px}
+[data-dev=phone] .cu{grid-template-columns:1fr}
+[data-dev=phone] .qb button{width:38px;height:38px}
+[data-dev=phone] .cd{overflow-x:auto}
+[data-dev=phone] .pbill{display:block}
+[data-dev=phone] #bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;background:var(--cd);border-top:1px solid var(--bd);padding:6px;gap:4px;z-index:50}
+#bnav button{background:none;color:var(--tx);padding:10px 2px;border-radius:10px;font-size:13px}
+#bnav .on{background:var(--g1);color:#fff}
+#tour{position:fixed;inset:0;z-index:10001}
+#thl{position:fixed;border:3px solid #c2385a;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.72)}
+#tbx{position:fixed;left:12px;right:12px;max-width:420px;margin:auto;background:var(--cd);color:var(--tx);border-radius:14px;padding:14px;display:grid;gap:10px}
 </style>
-<script>
+<script id="v2js">
 (()=>{
-const day=t=>dk(t)===dk(Date.now()),mine=x=>(x.branch||D.activeBranch)===D.activeBranch,sum=(a,f)=>a.reduce((n,x)=>n+(+f(x)||0),0),money=n=>cur()+' '+fm(n);
-const intl=p=>{p=String(p||'').replace(/\D/g,'');return p.length===11&&p[0]==='0'?'92'+p.slice(1):p};
-const overlay=h=>{const o=document.createElement('div');o.className='ov';o.style.zIndex=10002;o.innerHTML=`<div class="md" style="max-height:85vh;overflow:auto">${h}<button class="b1" data-close>Band karein</button></div>`;document.body.appendChild(o);o.querySelector('[data-close]').onclick=()=>o.remove();return o};
-/* Repair form: promised date and warranty days */
-const _form=form;form=function(title,fs,ok){if(title!=='New job'&&title!=='Edit job')return _form(title,fs,ok);const n=fs.find(f=>f.k==='n').v,ph=fs.find(f=>f.k==='ph').v,x=D.rep.find(r=>r.n===n&&r.ph===ph&&r.dv===fs.find(f=>f.k==='dv').v)||{};
-_form(title,[...fs,{k:'due',l:'Wapsi ki tareekh (wada)',t:'date',v:x.due},{k:'wd',l:'Warranty kitne din',t:'number',v:x.wd}],v=>{const before=new Set(D.rep.map(r=>r.id)),err=ok(v);if(err)return err;const r=title==='New job'?D.rep.find(r=>!before.has(r.id)):D.rep.find(r=>r.id===x.id);if(r){r.due=v.due;r.wd=+v.wd||0;save();render()}})};
-/* Customer live status link */
-let sent={};
-function publish(r){const u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser;if(!u||!r.tk)return Promise.reject();const d={uid:u.uid,shop:D.cfg.name||'',job:r.id,dv:r.dv||'',st:r.st,due:r.due||''},j=JSON.stringify(d);if(sent[r.tk]===j)return Promise.resolve();return firebase.firestore().collection('track').doc(r.tk).set(d).then(()=>{sent[r.tk]=j})}
-function share(r){if(!r.tk){r.tk=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');save()}
-publish(r).then(()=>{const link=new URL('track.html#'+r.tk,location.href).href;overlay(`<h3>Customer link</h3><p style="overflow-wrap:anywhere">${esc(link)}</p><button class="bwa" id="tkw">WhatsApp par bhejein</button>`).querySelector('#tkw').onclick=()=>openWA(intl(r.ph),`${D.cfg.name}: apne ${r.dv} ka status yahan dekhein\n${link}`)}).catch(()=>alert('Link nahi bana. Internet, login aur Firebase rules check karein.'))}
-function history(name){const k=String(name).toLowerCase(),b=D.bills.filter(x=>(x.cust||'').toLowerCase()===k),r=D.rep.filter(x=>x.n.toLowerCase()===k),u=D.ud.find(x=>x.n.toLowerCase()===k);overlay(`<h3>${esc(name)}</h3><p>Udhaar: <b>${money(u?u.bal:0)}</b></p>${b.map(x=>`<p>Bill #${x.no} · ${dstr(x.t)} · ${money(x.tot)}</p>`).join('')}${r.map(x=>`<p>Repair #${x.id} · ${esc(x.dv)} · ${esc(x.st)} · ${money(x.ch)}</p>`).join('')}`)}
-function month(){const m=dk(Date.now()).slice(0,7),l=allSales().filter(b=>mine(b)&&dk(b.t).startsWith(m)),ex=sum(D.expenses.filter(x=>mine(x)&&dk(x.t).startsWith(m)),x=>x.amount),pf=sum(l,b=>b.rep?b.pf:bpf(b)),q={};l.forEach(b=>b.rep||b.lines.forEach(i=>q[i.n]=(q[i.n]||0)+i.q));overlay(`<h3>Is mahine ki report</h3><p>Sales: <b>${money(sum(l,b=>b.tot))}</b></p><p>Kharche: ${money(ex)}</p><p>Net profit: <b>${money(pf-ex)}</b></p><h4>Zyada bikne wali cheezein</h4>${Object.entries(q).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,c])=>`<p>${esc(n)} × ${c}</p>`).join('')||'<p>Abhi koi sale nahi</p>'}`)}
-const G=[['New bill','Billing kholein, item dabayein, Cash/Card/Udhaar chunein, Save karein.'],['Repair job','Repairs > + New job. Wapsi ki tareekh aur warranty din bhi likhein. Der wala job laal dikhta hai.'],['Delivered','Status Delivered karein aur payment chunein. Raqam us din ki sale mein judti hai.'],['Customer link','Job par Link dabayein aur WhatsApp par bhejein. Customer apne phone par status dekhta hai. Login aur internet zaroori hai.'],['Status rang','Peela: kaam baqi. Hara: tayyar ya deliver. Laal: cancel.'],['Udhaar','Raqam likh kar Receive dabayein. Yaad dilayein button WhatsApp reminder bhejta hai.'],['Udhaar wasooli / Net profit','Dashboard par aaj ki wasooli aur kharche nikal kar munafa dikhta hai.'],['Supplier payment','Suppliers mein Pay dabayein, baqi raqam kam ho jati hai.'],['Customer history','Customers mein History dabayein.'],['Mahine ki report','Reports mein Month report dabayein.'],['Backup','Settings > Export / Save backup. 7 din backup na ho to dashboard yaad dilata hai.'],['Neeche wale button','Phone par Home, Bill, Repair, Stock. Baqi sab More mein.']];
-function help(){const o=overlay(`<h3>Madad / User Guide</h3><input id="hq" placeholder="Poochein: udhaar, repair, backup..."><div id="hl"></div><button class="b2" id="old">Purani poori guide</button>`),list=q=>{o.querySelector('#hl').innerHTML=G.filter(g=>g.join(' ').toLowerCase().includes(q.toLowerCase().trim())).map(([a,b])=>`<p><b>${a}</b><br>${b}</p>`).join('')||'<p>Kuch nahi mila, ek lafz likhein.</p>'};list('');o.querySelector('#hq').oninput=e=>list(e.target.value);o.querySelector('#old').onclick=()=>{o.remove();openGuide(0)}}
-const card=(l,v)=>`<div class="k"><small>${l}</small><b>${v}</b></div>`,btn=(a,l,c='b2')=>`<button class="${c} sm" ${a}>${l}</button>`;
-function deco(){const v=$('#v');if(!v)return;
-v.querySelectorAll('table').forEach(t=>{const h=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tr').forEach(r=>[...r.querySelectorAll('td')].forEach((c,i)=>h[i]&&c.setAttribute('data-l',h[i])))});
-if(S.v==='dash'){const rec=-sum(D.ud.flatMap(c=>c.hist||[]).filter(h=>h.type==='Payment received'&&day(h.t)),h=>h.amt),pf=sum(allSales().filter(b=>mine(b)&&day(b.t)),b=>b.rep?b.pf:bpf(b)),ex=sum(D.expenses.filter(x=>mine(x)&&day(x.t)),x=>x.amount),last=+localStorage.getItem('am_lastbk')||0;
-v.insertAdjacentHTML('afterbegin',`<div class="rw" style="margin-bottom:10px"><button class="b1" data-v="bill">+ New bill</button><button class="b1" data-new="rep">+ New repair</button></div>${Date.now()-last>7*864e5?'<div class="cd"><b>Backup le lein.</b> <button class="b2 sm" data-v="set">Settings kholein</button></div>':''}<div class="kp kp3">${card('Aaj sales',money(sum(allSales().filter(b=>mine(b)&&day(b.t)),b=>b.tot)))}${card('Net profit',money(pf-ex))}${card('Udhaar wasooli',money(rec))}</div>`)}
-v.querySelectorAll('select[data-st]').forEach(s=>{const r=D.rep.find(x=>x.id===+s.dataset.st);s.className=r.st==='Cancelled'?'st-x':['Ready','Delivered'].includes(r.st)?'st-g':'st-w';
-const late=r.due&&r.due<dk(Date.now())&&!['Ready','Delivered','Cancelled'].includes(r.st);let w='';if(r.wd&&r.dt)w='Warranty: '+dstr(r.dt+r.wd*864e5)+' tak';
-s.insertAdjacentHTML('afterend',`${r.due?`<br><small ${late?'style="color:var(--lo);font-weight:700"':''}>Wada: ${esc(r.due)}${late?' (der)':''}</small>`:''}${w?`<br><small>${w}</small>`:''}<br>${btn(`data-tk="${r.id}"`,'Customer link','b1')}`)});
-v.querySelectorAll('[data-rc]').forEach(b=>b.insertAdjacentHTML('afterend',' '+btn(`data-urem="${b.dataset.rc}"`,'Yaad dilayein','bwa')));
-if(S.v==='sup')v.querySelectorAll('[data-ed^="sup:"]').forEach(b=>b.insertAdjacentHTML('beforebegin',btn(`data-spay="${b.dataset.ed.slice(4)}"`,'Pay','b1')+' '));
-if(S.v==='customers')v.querySelectorAll('tr').forEach(r=>{const c=r.cells[0];if(c&&c.tagName==='TD'&&r.cells.length>3)c.insertAdjacentHTML('beforeend',' <button class="b2 sm" data-hist>History</button>')});
-if(S.v==='rpt')v.insertAdjacentHTML('afterbegin',btn('data-month','Month report','b1'));
-D.rep.filter(r=>r.tk).forEach(r=>publish(r).catch(()=>{}))}
-const _render=render;render=function(){_render();deco()};
-document.body.insertAdjacentHTML('beforeend','<nav class="bn"><button class="b2" data-v="dash">Home</button><button class="b2" data-v="bill">Bill</button><button class="b2" data-v="rep">Repair</button><button class="b2" data-v="stock">Stock</button><button class="b2" data-more>More</button></nav><button class="b2 sm" data-help style="position:fixed;right:10px;bottom:74px;z-index:9001">? Madad</button>');
-if(!getNAV().some(x=>x[0]==='rep'))$('.bn [data-v="rep"]').remove();
+const R=document.documentElement,dev=()=>R.dataset.dev;
+R.dataset.dev=localStorage.getItem('am_device')||'';
+const today=t=>t&&dk(t)===dk(Date.now()),mine=x=>(x.branch||D.activeBranch)===D.activeBranch;
+const money=n=>cur()+' '+fm(n),sum=(a,f)=>a.reduce((x,y)=>x+(+f(y)||0),0);
+const rdate=r=>r.dt||(today(r.t)?r.t:0);
+function data(){
+ const bills=D.bills.filter(b=>mine(b)&&today(b.t)),ex=D.expenses.filter(x=>mine(x)&&today(x.t)),rep=D.rep.filter(mine);
+ const s=sum(bills,b=>b.tot),pf=sum(bills,bpf);
+ const rec=D.ud.flatMap(c=>(c.hist||[]).filter(h=>h.type==='Payment received'&&today(h.t)).map(h=>[c.n,money(-h.amt)]));
+ const recT=sum(D.ud.flatMap(c=>c.hist||[]).filter(h=>h.type==='Payment received'&&today(h.t)),h=>-h.amt);
+ const due=D.ud.filter(c=>c.bal>0),exp=B().hasExpiry;
+ const low=D.items.filter(i=>exp?(d=>d!==null&&d<=30)(daysUntil(i.exp)):i.q<=3);
+ const rr=l=>l.map(r=>[r.n+' – '+r.dv+' ('+r.st+') '+(r.ph||''),money(r.ch)]);
+ const out=[['Aaj ki sales',money(s),bills.map(b=>['Bill #'+b.no+' '+(b.cust||''),money(b.tot)])],
+ ['Aaj ka profit',money(pf),bills.map(b=>['Bill #'+b.no,money(bpf(b))])],
+ ['Net profit (kharcha nikal kar)',money(pf-sum(ex,x=>x.amount)),[['Profit',money(pf)],...ex.map(x=>[x.cat+' '+(x.note||''),'- '+money(x.amount)])],'expenses'],
+ ['Total udhaar',money(sum(due,c=>c.bal)),due.map(c=>[c.n+' '+(c.ph||''),money(c.bal)]),'ud'],
+ ['Aaj udhaar wasooli',money(recT),rec,'ud'],
+ [exp?'Expiry qareeb':'Low stock',low.length,low.map(i=>[i.n,exp?i.exp:'Baqi: '+i.q]),'stock']];
+ if(getNAV().some(n=>n[0]==='rep')){
+  const pend=rep.filter(r=>!['Ready','Delivered','Cancelled'].includes(r.st)),ready=rep.filter(r=>r.st==='Ready'),done=rep.filter(r=>r.st==='Delivered'&&today(rdate(r)));
+  out.push(['Repair pending',pend.length,rr(pend),'rep'],['Repair ready',ready.length,rr(ready),'rep'],['Aaj repair sales',money(sum(done,r=>r.ch)),rr(done),'rep']);
+ }
+ return out;
+}
+const oDash=dashView;
+dashView=()=>{const t=document.createElement('template');t.innerHTML=oDash();
+ const k=t.content.querySelector('.kp');
+ k.className='kp kp3';k.innerHTML=data().map((c,i)=>`<button class="k" data-k="${i}"><small>${c[0]}</small><b>${c[1]}</b></button>`).join('');
+ if(dev()==='phone')t.content.querySelector('.two')?.remove();
+ return t.innerHTML};
+function modal(h){const o=document.createElement('div');o.className='ov';o.id='v2m';o.innerHTML=`<div class="md">${h}<button class="b2" data-x="1">Band karen</button></div>`;document.body.appendChild(o)}
+const hits=()=>{const q=(S.pq||'').trim().toLowerCase();if(!q)return '';
+ const l=D.items.filter(i=>[i.n,i.c,i.ext,i.size,i.color].some(x=>String(x||'').toLowerCase().includes(q))).slice(0,8);
+ return l.map(i=>{const c=S.cart.find(x=>x.id===i.id);return `<div class="ls"><span><b>${esc(i.n)}</b><br><small>${money(i.p)}, stock ${i.q}${c?', bill mein '+c.q:''}</small></span><button class="b1" data-add="${i.id}">Add</button></div>`}).join('')||'<p class="mt">Koi item nahin mila</p>'};
+const searchBox=()=>`<div class="cd pbill"><h4>Item search karen</h4><input id="pq" type="search" placeholder="Naam, model ya IMEI likhen" value="${esc(S.pq||'')}"><div id="ph">${hits()}</div><div class="er">${esc(S.err||'')}</div></div>`;
+const prev={};
+const oRender=render;
+render=()=>{let ch=0;D.rep.forEach(r=>{if(prev[r.id]&&prev[r.id]!=='Delivered'&&r.st==='Delivered'){r.dt=Date.now();ch=1}prev[r.id]=r.st});if(ch)save();
+ oRender();
+ if(S.v==='bill')$('#v').insertAdjacentHTML('afterbegin',searchBox());
+ if(dev()==='phone'&&S.v==='bill')$('#bar').style.display='none';
+ let n=$('#bnav');if(!n){n=document.createElement('div');n.id='bnav';document.body.appendChild(n)}
+ const tabs=[['dash','Home'],['bill','Bill'],['stock','Stock']];if(getNAV().some(x=>x[0]==='rep'))tabs.push(['rep','Repair']);
+ n.innerHTML=tabs.map(([k,l])=>`<button data-v="${k}" class="${S.v===k?'on':''}">${l}</button>`).join('')+'<button data-more="1">Aur ☰</button>';
+ let h=$('#hlp');if(!h){h=document.createElement('button');h.id='hlp';h.className='b2';h.dataset.tour=1;h.textContent='? Madad';$('#bar').after(h)}
+};
+function chooser(){modal('<h3>Aap ye app kis par chalayenge?</h3><button class="b1" data-dev-set="phone">📱 Mobile phone</button><button class="b1" data-dev-set="desk">💻 Computer</button>')}
+const TIPS=[['#q','Yahan item ka naam ya code likh kar dhoondhen.'],['#pq','Item ka naam likhen, phir Add dabayen.'],['[data-k]','Har box dabane se us ki poori list khulti hai.'],['[data-end-day]','Din ke aakhir mein ye dabayen, aaj ki report banti hai.'],['[data-pick-folder]','Report save karne ka folder chunen.'],['[data-ic]','Quantity barhayen.'],['[data-dc]','Quantity kam karen.'],['[data-rm]','Ye item bill se hatayen.'],['[data-pm=Cash]','Grahak ne naqad diya.'],['[data-pm=Card]','Card se payment.'],['[data-pm=Udhaar]','Udhaar: customer ka naam zaroori hai.'],['#ds','Riayat (discount) yahan likhen.'],['[data-sv="0"]','Bill save karen, print ke baghair.'],['[data-sv="1"]','Bill save kar ke print karen.'],['[data-new]','Nayi entry add karen.'],['[data-sin]','Is item ka naya maal stock mein daalen.'],['[data-ed]','Is entry ko badlen.'],['[data-del]','Ye entry mitayen. Soch kar dabayen.'],['[data-st]','Repair ka status badlen.'],['[data-rc]','Udhaar ki wasool hui raqam jama karen.'],['#bnav [data-v=bill]','Naya bill banane ke liye.'],['[data-more]','Baqi saare option, theme aur guide yahan hain.'],['#sb [data-v=bill]','Billing screen kholen.'],['#sb [data-th]','Light aur dark theme badlen.']];
+let T=[],ti=0;
+function tour(){const o=$('#tour')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tour'}));
+ const [el,txt]=T[ti];el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();
+ o.innerHTML=`<div id="thl" style="left:${r.left-4}px;top:${r.top-4}px;width:${r.width+8}px;height:${r.height+8}px"></div><div id="tbx" style="${r.top>innerHeight/2?'top:16px':'bottom:16px'}"><b>${ti+1} / ${T.length}</b><div>${txt}</div><div class="rw"><button class="b2" data-tx="1">Band</button><button class="b1" data-tn="1">${ti<T.length-1?'Agla':'Samajh gaya'}</button></div></div>`}
 document.addEventListener('click',e=>{const g=a=>e.target.closest('['+a+']');let t;
-if(g('data-more')){$('#sb').classList.toggle('open');scrollTo(0,0)}else if(g('data-v'))$('#sb').classList.remove('open');
-if(g('data-help'))help();else if(g('data-month'))month();else if(g('data-bk'))localStorage.setItem('am_lastbk',Date.now());
-else if(t=g('data-tk'))share(D.rep.find(r=>r.id===+t.dataset.tk));
-else if(t=g('data-urem')){const c=D.ud[t.dataset.urem];openWA(intl(c.ph),`Assalam o Alaikum ${c.n}, aap ka baqi udhaar ${D.cfg.currency||'Rs'} ${fm(c.bal)} hai. ${D.cfg.name}`)}
-else if(t=g('data-spay')){const id=+t.dataset.spay;_form('Supplier payment',[{k:'a',l:'Raqam',t:'number'}],o=>{const s=D.sup.find(x=>x.id===id),a=+o.a;if(!(a>0))return 'Raqam likhein';s.due=Math.max(0,(+s.due||0)-a);(s.pays=s.pays||[]).push({t:Date.now(),a});save();render()})}
-else if(g('data-hist'))history(g('data-hist').closest('td').firstChild.textContent.trim())});
+ if(t=g('data-k')){const c=data()[t.dataset.k];modal(`<h3>${c[0]}: ${c[1]}</h3>`+(c[2].map(([a,b])=>`<div class="ls"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')||'<p class="mt">Abhi koi entry nahin</p>')+(c[3]?`<button class="b1" data-v="${c[3]}" data-x="1">Poora page kholen</button>`:''))}
+ if(g('data-x')||(g('data-v')&&g('data-more-menu')))$('#v2m')?.remove();
+ if(g('data-more'))modal('<div data-more-menu="1" style="display:grid;gap:8px">'+getNAV().map(([k,l])=>`<button class="b2" data-v="${k}">${l}</button>`).join('')+'<button class="b2" data-th="toggle" data-x="1">Light / Dark theme</button><button class="b2" data-gd="1" data-x="1">User guide</button><button class="b2" data-dev-ask="1">Phone / Computer badlen</button></div>');
+ if(g('data-dev-ask')){$('#v2m')?.remove();chooser()}
+ if(t=g('data-dev-set')){R.dataset.dev=t.dataset.devSet;localStorage.setItem('am_device',dev());$('#v2m')?.remove();render()}
+ if(g('data-tour')){T=TIPS.map(([s,x])=>[[...document.querySelectorAll(s)].find(n=>n.offsetParent||n.closest('#bnav')&&dev()==='phone'),x]).filter(a=>a[0]);ti=0;if(T.length)tour()}
+ if(g('data-tn')){++ti<T.length?tour():$('#tour').remove()}
+ if(g('data-tx'))$('#tour').remove();
+});
+document.addEventListener('input',e=>{if(e.target.id==='pq'){S.pq=e.target.value;$('#ph').innerHTML=hits()}});
 render();
-if(!localStorage.getItem('am_new1')){localStorage.setItem('am_new1','1');overlay('<h3>Naye features</h3><p>Customer ko repair status link, neeche wale button, udhaar reminder, supplier payment, mahine ki report aur search wali guide. Poori tafseel <b>? Madad</b> mein hai.</p>')}
+const w=setInterval(()=>{if(dev())return clearInterval(w);if(D.cfg.onboarded&&!document.querySelector('#auth,#lic,.fwov,.wcard,.ov'))chooser()},800);
 })();
 </script>
+<style id="am-neon">
+html:root,html:root[data-theme]{--ac:#1668e3!important;--sb1:#0b1a3d!important;--sb2:#060d21!important;--nvh:#14306b!important;--nvo:#1668e3!important}
+html:root[data-theme=dark]{--bg:#060c1c!important;--cd:#0e1a36!important;--tx:#e8f1ff!important;--mu:#93a9d1!important;--bd:#1f4a8f!important;--bd2:#172c57!important;--bc:#2a5cab!important;--in:#081229!important;--b2:#162a52!important;--hv:#14264c!important;--chb:#14306b!important}
+html:root[data-theme=light]{--bg:#eef4ff!important;--cd:#fff!important;--tx:#0a1735!important;--bd:#c5d8fb!important}
+html[data-theme=dark] body{background:radial-gradient(ellipse at 80% -10%,#1668e340,transparent 55%),#060c1c fixed!important}
+html .cd,html .k{border:1px solid var(--bd)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 #7fb8ff30,0 4px 0 #0a1d44,0 12px 24px #0005!important}
+html[data-theme=light] .cd,html[data-theme=light] .k{box-shadow:0 4px 0 #bcd2f8,0 10px 22px #1668e322!important}
+html .k{border-top:3px solid #3d9bff!important}
+html .nv{border-radius:10px!important}
+html .nv.on{background:linear-gradient(135deg,#1668e3,#35a5ff)!important;color:#fff!important;box-shadow:0 0 16px #2f8cffaa!important}
+html button{border-radius:10px!important}
+html button:active{transform:translateY(1px)}
+html input:focus,html select:focus,html textarea:focus{outline:2px solid #35a5ff!important}
+</style>
+<script>try{if(!localStorage.getItem('am_neon')){D.cfg.theme='dark';save();document.documentElement.dataset.theme='dark';localStorage.setItem('am_neon','1')}}catch(e){}</script>
+<script src="features.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>
